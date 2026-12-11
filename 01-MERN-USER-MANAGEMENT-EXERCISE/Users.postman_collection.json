@@ -1,0 +1,818 @@
+{
+  "info": {
+    "name": "MERN-FSD User Management",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Health\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(pm.response.text()).not.to.include('\"password\"');",
+              "  pm.expect(j.status).to.equal(\"OK\"); pm.collectionVariables.set(\"run\",Date.now().toString());",
+              "  ",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Default role",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/users",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \" Arun Kumar \",\n  \"email\": \"case1-{{run}}@example.com\",\n  \"password\": \"Secure@123\",\n  \"age\": 24\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Default role\", function () {",
+              "  pm.response.to.have.status(201);",
+              "  const j = pm.response.json();",
+              "  pm.expect(pm.response.text()).not.to.include('\"password\"');",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(j.data).to.include({name:\"Arun Kumar\",role:\"USER\",age:24}); pm.collectionVariables.set(\"id\",j.data._id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/users",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \" Arun Kumar \",\n  \"email\": \"case2-{{run}}@example.com\",\n  \"password\": \"Secure@123\",\n  \"age\": 24,\n  \"role\": \"ADMIN\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Admin\", function () {",
+              "  pm.response.to.have.status(201);",
+              "  const j = pm.response.json();",
+              "  pm.expect(pm.response.text()).not.to.include('\"password\"');",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(j.data).to.include({name:\"Arun Kumar\",role:\"ADMIN\",age:24});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid role",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/users",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \" Arun Kumar \",\n  \"email\": \"case3-{{run}}@example.com\",\n  \"password\": \"Secure@123\",\n  \"age\": 24,\n  \"role\": \"MANAGER\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Invalid role\", function () {",
+              "  pm.response.to.have.status(400);",
+              "  const j = pm.response.json();",
+              "  pm.expect(pm.response.text()).not.to.include('\"password\"');",
+              "  pm.expect(j.success).to.equal(false);",
+              "  ",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing name",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/users",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"case4-{{run}}@example.com\",\n  \"password\": \"Secure@123\",\n  \"age\": 24\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Missing name\", function () {",
+              "  pm.response.to.have.status(400);",
+              "  const j = pm.response.json();",
+              "  pm.expect(pm.response.text()).not.to.include('\"password\"');",
+              "  pm.expect(j.success).to.equal(false);",
+              "  ",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid email",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/users",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \" Arun Kumar \",\n  \"email\": \"arun@\",\n  \"password\": \"Secure@123\",\n  \"age\": 24\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Invalid email\", function () {",
+              "  pm.response.to.have.status(400);",
+              "  const j = pm.response.json();",
+              "  pm.expect(pm.response.text()).not.to.include('\"password\"');",
+              "  pm.expect(j.success).to.equal(false);",
+              "  ",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Short password",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/users",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \" Arun Kumar \",\n  \"email\": \"case6-{{run}}@example.com\",\n  \"password\": \"Ab@1\",\n  \"age\": 24\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Short password\", function () {",
+              "  pm.response.to.have.status(400);",
+              "  const j = pm.response.json();",
+              "  pm.expect(pm.response.text()).not.to.include('\"password\"');",
+              "  pm.expect(j.success).to.equal(false);",
+              "  ",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing uppercase",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/users",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \" Arun Kumar \",\n  \"email\": \"case7-{{run}}@example.com\",\n  \"password\": \"weakpass@\",\n  \"age\": 24\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Missing uppercase\", function () {",
+              "  pm.response.to.have.status(400);",
+              "  const j = pm.response.json();",
+              "  pm.expect(pm.response.text()).not.to.include('\"password\"');",
+              "  pm.expect(j.success).to.equal(false);",
+              "  ",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing lowercase",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/users",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \" Arun Kumar \",\n  \"email\": \"case8-{{run}}@example.com\",\n  \"password\": \"WEAKPASS@\",\n  \"age\": 24\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Missing lowercase\", function () {",
+              "  pm.response.to.have.status(400);",
+              "  const j = pm.response.json();",
+              "  pm.expect(pm.response.text()).not.to.include('\"password\"');",
+              "  pm.expect(j.success).to.equal(false);",
+              "  ",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing special",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/users",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \" Arun Kumar \",\n  \"email\": \"case9-{{run}}@example.com\",\n  \"password\": \"Weakpass\",\n  \"age\": 24\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Missing special\", function () {",
+              "  pm.response.to.have.status(400);",
+              "  const j = pm.response.json();",
+              "  pm.expect(pm.response.text()).not.to.include('\"password\"');",
+              "  pm.expect(j.success).to.equal(false);",
+              "  ",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Age 17",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/users",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \" Arun Kumar \",\n  \"email\": \"case10-{{run}}@example.com\",\n  \"password\": \"Secure@123\",\n  \"age\": 17\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Age 17\", function () {",
+              "  pm.response.to.have.status(400);",
+              "  const j = pm.response.json();",
+              "  pm.expect(pm.response.text()).not.to.include('\"password\"');",
+              "  pm.expect(j.success).to.equal(false);",
+              "  ",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Age 18",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/users",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \" Arun Kumar \",\n  \"email\": \"case11-{{run}}@example.com\",\n  \"password\": \"Secure@123\",\n  \"age\": 18\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Age 18\", function () {",
+              "  pm.response.to.have.status(201);",
+              "  const j = pm.response.json();",
+              "  pm.expect(pm.response.text()).not.to.include('\"password\"');",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(j.data).to.include({name:\"Arun Kumar\",role:\"USER\",age:18});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Duplicate",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/users",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \" Arun Kumar \",\n  \"email\": \"case1-{{run}}@example.com\",\n  \"password\": \"Secure@123\",\n  \"age\": 24\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Duplicate\", function () {",
+              "  pm.response.to.have.status(409);",
+              "  const j = pm.response.json();",
+              "  pm.expect(pm.response.text()).not.to.include('\"password\"');",
+              "  pm.expect(j.success).to.equal(false);",
+              "  ",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/users"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"List\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(pm.response.text()).not.to.include('\"password\"');",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(j.data).to.be.an(\"array\").with.lengthOf(j.count);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/users/{{id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Read\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(pm.response.text()).not.to.include('\"password\"');",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(j.data._id).to.equal(pm.collectionVariables.get(\"id\"));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing user",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/users/000000000000000000000000"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Missing user\", function () {",
+              "  pm.response.to.have.status(404);",
+              "  const j = pm.response.json();",
+              "  pm.expect(pm.response.text()).not.to.include('\"password\"');",
+              "  pm.expect(j.success).to.equal(false);",
+              "  ",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Malformed ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/users/123"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Malformed ID\", function () {",
+              "  pm.response.to.have.status(400);",
+              "  const j = pm.response.json();",
+              "  pm.expect(pm.response.text()).not.to.include('\"password\"');",
+              "  pm.expect(j.success).to.equal(false);",
+              "  ",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Change age",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/users/{{id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"age\": 25\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Change age\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(pm.response.text()).not.to.include('\"password\"');",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(j.data).to.include({age:25,role:\"USER\",name:\"Arun Kumar\",email:\"case1-\"+pm.collectionVariables.get(\"run\")+\"@example.com\"});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid age",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/users/{{id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"age\": 15\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Invalid age\", function () {",
+              "  pm.response.to.have.status(400);",
+              "  const j = pm.response.json();",
+              "  pm.expect(pm.response.text()).not.to.include('\"password\"');",
+              "  pm.expect(j.success).to.equal(false);",
+              "  ",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Email conflict",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/users/{{id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"case2-{{run}}@example.com\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Email conflict\", function () {",
+              "  pm.response.to.have.status(409);",
+              "  const j = pm.response.json();",
+              "  pm.expect(pm.response.text()).not.to.include('\"password\"');",
+              "  pm.expect(j.success).to.equal(false);",
+              "  ",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Change password",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/users/{{id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"password\": \"Updated@321\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Change password\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(pm.response.text()).not.to.include('\"password\"');",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(j.data).to.include({age:25,role:\"USER\",name:\"Arun Kumar\",email:\"case1-\"+pm.collectionVariables.get(\"run\")+\"@example.com\"});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Weak password",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/users/{{id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"password\": \"weak\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Weak password\", function () {",
+              "  pm.response.to.have.status(400);",
+              "  const j = pm.response.json();",
+              "  pm.expect(pm.response.text()).not.to.include('\"password\"');",
+              "  pm.expect(j.success).to.equal(false);",
+              "  ",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Empty patch",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/users/{{id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Empty patch\", function () {",
+              "  pm.response.to.have.status(400);",
+              "  const j = pm.response.json();",
+              "  pm.expect(pm.response.text()).not.to.include('\"password\"');",
+              "  pm.expect(j.success).to.equal(false);",
+              "  ",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/users/{{id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Delete\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(pm.response.text()).not.to.include('\"password\"');",
+              "  pm.expect(j.success).to.equal(true);",
+              "  ",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Repeat delete",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/users/{{id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Repeat delete\", function () {",
+              "  pm.response.to.have.status(404);",
+              "  const j = pm.response.json();",
+              "  pm.expect(pm.response.text()).not.to.include('\"password\"');",
+              "  pm.expect(j.success).to.equal(false);",
+              "  ",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unknown route",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/abc"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Unknown route\", function () {",
+              "  pm.response.to.have.status(404);",
+              "  const j = pm.response.json();",
+              "  pm.expect(pm.response.text()).not.to.include('\"password\"');",
+              "  pm.expect(j.success).to.equal(false);",
+              "  ",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
