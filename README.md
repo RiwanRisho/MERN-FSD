@@ -1,6 +1,6 @@
 # Exercise 01 · User Management REST API
 
-**Riwan Risho** · T.I.M.E MERN Full Stack Development · Batch 1 · Trainer Shankar
+**Riwan Risho** · T.I.M.E MERN Full Stack Development · 
 
 **Postman Runner — 26/26 passed** · 0 failed · 0 skipped · 0 errors · 4.147 s total
 
