@@ -1,0 +1,2441 @@
+{
+  "info": {
+    "name": "MERN-FSD Request Workflow",
+    "description": "Exercise 05. Seed the admin, set local admin credentials, and run all requests in order. Each run creates fresh test customers.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5000"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@example.com"
+    },
+    {
+      "key": "adminPassword",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const n=Date.now(); pm.collectionVariables.set(\"aEmail\", \"workflow-a-\"+n+\"@example.com\"); pm.collectionVariables.set(\"bEmail\", \"workflow-b-\"+n+\"@example.com\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"01 Health\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Server is running\");",
+              "  pm.expect(j.status).to.equal(\"OK\");",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Register customer A",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Workflow Customer A\",\n  \"email\": \"{{aEmail}}\",\n  \"password\": \"Secure@123\",\n  \"age\": 24,\n  \"role\": \"ADMIN\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"02 Register customer A\", () => {",
+              "  pm.response.to.have.status(201);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"User registered successfully\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.collectionVariables.set(\"aId\", j.data._id); pm.expect(j.data.role).to.equal(\"USER\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Register customer B",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Workflow Customer B\",\n  \"email\": \"{{bEmail}}\",\n  \"password\": \"Secure@123\",\n  \"age\": 24,\n  \"role\": \"ADMIN\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"02 Register customer B\", () => {",
+              "  pm.response.to.have.status(201);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"User registered successfully\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.collectionVariables.set(\"bId\", j.data._id); pm.expect(j.data.role).to.equal(\"USER\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Login as A",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{aEmail}}\",\n  \"password\": \"Secure@123\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"02 Login as A\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Login successful\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.role).to.equal(\"USER\");  pm.expect(pm.response.headers.get(\"Set-Cookie\")).to.include(\"HttpOnly\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Login as B",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{bEmail}}\",\n  \"password\": \"Secure@123\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"02 Login as B\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Login successful\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.role).to.equal(\"USER\");  pm.expect(pm.response.headers.get(\"Set-Cookie\")).to.include(\"HttpOnly\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Login as ADMIN",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"02 Login as ADMIN\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Login successful\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.role).to.equal(\"ADMIN\"); pm.collectionVariables.set(\"adminId\", j.data._id); pm.expect(pm.response.headers.get(\"Set-Cookie\")).to.include(\"HttpOnly\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Login as A",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{aEmail}}\",\n  \"password\": \"Secure@123\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"03 Login as A\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Login successful\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.role).to.equal(\"USER\");  pm.expect(pm.response.headers.get(\"Set-Cookie\")).to.include(\"HttpOnly\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Save draft primary",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/requests",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 2500000,\n  \"tenureMonths\": 240,\n  \"purpose\": \"Purchase of a sample apartment\",\n  \"user\": \"{{bId}}\",\n  \"status\": \"APPROVED\",\n  \"isDeleted\": true,\n  \"reviewedBy\": \"{{adminId}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"03 Save draft primary\", () => {",
+              "  pm.response.to.have.status(201);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Draft created successfully\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.status).to.equal(\"DRAFT\"); pm.expect(j.data.user).to.equal(pm.collectionVariables.get(\"aId\")); pm.expect(j.data.isDeleted).to.equal(false); pm.collectionVariables.set(\"primary\", j.data._id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Login as ADMIN",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"04 Login as ADMIN\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Login successful\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.role).to.equal(\"ADMIN\"); pm.collectionVariables.set(\"adminId\", j.data._id); pm.expect(pm.response.headers.get(\"Set-Cookie\")).to.include(\"HttpOnly\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 ADMIN cannot create",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/requests",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 2500000,\n  \"tenureMonths\": 240,\n  \"purpose\": \"Purchase of a sample apartment\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"04 ADMIN cannot create\", () => {",
+              "  pm.response.to.have.status(403);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Access denied: USER role required\");",
+              "  pm.expect(j.success).to.equal(false);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Login as A",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{aEmail}}\",\n  \"password\": \"Secure@123\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"05 Login as A\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Login successful\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.role).to.equal(\"USER\");  pm.expect(pm.response.headers.get(\"Set-Cookie\")).to.include(\"HttpOnly\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Validation rejects type",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/requests",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"CAR\",\n  \"amount\": 2500000,\n  \"tenureMonths\": 240,\n  \"purpose\": \"Purchase of a sample apartment\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"05 Validation rejects type\", () => {",
+              "  pm.response.to.have.status(400);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Validation failed\");",
+              "  pm.expect(j.success).to.equal(false);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.errors).to.be.an(\"array\").that.is.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Validation rejects low amount",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/requests",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 5000,\n  \"tenureMonths\": 240,\n  \"purpose\": \"Purchase of a sample apartment\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"05 Validation rejects low amount\", () => {",
+              "  pm.response.to.have.status(400);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Validation failed\");",
+              "  pm.expect(j.success).to.equal(false);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.errors).to.be.an(\"array\").that.is.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Validation rejects high amount",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/requests",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 20000000,\n  \"tenureMonths\": 240,\n  \"purpose\": \"Purchase of a sample apartment\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"05 Validation rejects high amount\", () => {",
+              "  pm.response.to.have.status(400);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Validation failed\");",
+              "  pm.expect(j.success).to.equal(false);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.errors).to.be.an(\"array\").that.is.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Validation rejects low tenure",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/requests",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 2500000,\n  \"tenureMonths\": 5,\n  \"purpose\": \"Purchase of a sample apartment\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"05 Validation rejects low tenure\", () => {",
+              "  pm.response.to.have.status(400);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Validation failed\");",
+              "  pm.expect(j.success).to.equal(false);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.errors).to.be.an(\"array\").that.is.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Validation rejects high tenure",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/requests",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 2500000,\n  \"tenureMonths\": 361,\n  \"purpose\": \"Purchase of a sample apartment\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"05 Validation rejects high tenure\", () => {",
+              "  pm.response.to.have.status(400);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Validation failed\");",
+              "  pm.expect(j.success).to.equal(false);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.errors).to.be.an(\"array\").that.is.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Validation rejects fractional tenure",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/requests",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 2500000,\n  \"tenureMonths\": 12.5,\n  \"purpose\": \"Purchase of a sample apartment\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"05 Validation rejects fractional tenure\", () => {",
+              "  pm.response.to.have.status(400);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Validation failed\");",
+              "  pm.expect(j.success).to.equal(false);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.errors).to.be.an(\"array\").that.is.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Validation rejects short purpose",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/requests",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 2500000,\n  \"tenureMonths\": 240,\n  \"purpose\": \"Short\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"05 Validation rejects short purpose\", () => {",
+              "  pm.response.to.have.status(400);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Validation failed\");",
+              "  pm.expect(j.success).to.equal(false);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.errors).to.be.an(\"array\").that.is.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Validation rejects missing purpose",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/requests",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 2500000,\n  \"tenureMonths\": 240\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"05 Validation rejects missing purpose\", () => {",
+              "  pm.response.to.have.status(400);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Validation failed\");",
+              "  pm.expect(j.success).to.equal(false);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.errors).to.be.an(\"array\").that.is.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Owner list includes draft",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/requests/my",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"06 Owner list includes draft\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Requests fetched successfully\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.some(row => row._id === pm.collectionVariables.get(\"primary\"))).to.equal(true); pm.expect(j.count).to.equal(j.data.length);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Login as ADMIN",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"07 Login as ADMIN\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Login successful\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.role).to.equal(\"ADMIN\"); pm.collectionVariables.set(\"adminId\", j.data._id); pm.expect(pm.response.headers.get(\"Set-Cookie\")).to.include(\"HttpOnly\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Admin list hides draft",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/requests",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"07 Admin list hides draft\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Requests fetched successfully\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.some(row => row._id === pm.collectionVariables.get(\"primary\"))).to.equal(false); pm.expect(j.count).to.equal(j.data.length);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Admin cannot open draft",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/requests/{{primary}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"08 Admin cannot open draft\", () => {",
+              "  pm.response.to.have.status(404);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Request not found\");",
+              "  pm.expect(j.success).to.equal(false);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Login as B",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{bEmail}}\",\n  \"password\": \"Secure@123\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"09 Login as B\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Login successful\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.role).to.equal(\"USER\");  pm.expect(pm.response.headers.get(\"Set-Cookie\")).to.include(\"HttpOnly\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Other customer cannot open draft",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/requests/{{primary}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"09 Other customer cannot open draft\", () => {",
+              "  pm.response.to.have.status(403);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Access denied: you can only access your own requests\");",
+              "  pm.expect(j.success).to.equal(false);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Login as A",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{aEmail}}\",\n  \"password\": \"Secure@123\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"10 Login as A\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Login successful\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.role).to.equal(\"USER\");  pm.expect(pm.response.headers.get(\"Set-Cookie\")).to.include(\"HttpOnly\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Owner edits draft",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/requests/{{primary}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 2000000\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"10 Owner edits draft\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Draft updated successfully\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.status).to.equal(\"DRAFT\"); pm.expect(j.data.amount).to.equal(2000000);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Reject edit to status",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/requests/{{primary}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"unchanged\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"11 Reject edit to status\", () => {",
+              "  pm.response.to.have.status(400);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Only loanType, amount, tenureMonths and purpose can be edited\");",
+              "  pm.expect(j.success).to.equal(false);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Reject edit to user",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/requests/{{primary}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user\": \"unchanged\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"11 Reject edit to user\", () => {",
+              "  pm.response.to.have.status(400);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Only loanType, amount, tenureMonths and purpose can be edited\");",
+              "  pm.expect(j.success).to.equal(false);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Reject empty edit",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/requests/{{primary}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"11 Reject empty edit\", () => {",
+              "  pm.response.to.have.status(400);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"No fields provided to update\");",
+              "  pm.expect(j.success).to.equal(false);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Login as B",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{bEmail}}\",\n  \"password\": \"Secure@123\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"12 Login as B\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Login successful\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.role).to.equal(\"USER\");  pm.expect(pm.response.headers.get(\"Set-Cookie\")).to.include(\"HttpOnly\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Non-owner cannot edit",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/requests/{{primary}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 10000\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"12 Non-owner cannot edit\", () => {",
+              "  pm.response.to.have.status(403);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Access denied: only the owner can edit, submit, cancel or discard this request\");",
+              "  pm.expect(j.success).to.equal(false);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Non-owner cannot submit",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/requests/{{primary}}/submit",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"12 Non-owner cannot submit\", () => {",
+              "  pm.response.to.have.status(403);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Access denied: only the owner can edit, submit, cancel or discard this request\");",
+              "  pm.expect(j.success).to.equal(false);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Login as A",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{aEmail}}\",\n  \"password\": \"Secure@123\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"13 Login as A\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Login successful\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.role).to.equal(\"USER\");  pm.expect(pm.response.headers.get(\"Set-Cookie\")).to.include(\"HttpOnly\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Submit primary",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/requests/{{primary}}/submit",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"13 Submit primary\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Request submitted successfully\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.status).to.equal(\"PENDING\"); pm.expect(j.data.submittedAt).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Second submission is a conflict",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/requests/{{primary}}/submit",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"14 Second submission is a conflict\", () => {",
+              "  pm.response.to.have.status(409);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Only DRAFT requests can be submitted\");",
+              "  pm.expect(j.success).to.equal(false);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 Cannot edit pending",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/requests/{{primary}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 10000\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"15 Cannot edit pending\", () => {",
+              "  pm.response.to.have.status(409);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Only DRAFT requests can be edited\");",
+              "  pm.expect(j.success).to.equal(false);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 Cannot discard pending",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/requests/{{primary}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"16 Cannot discard pending\", () => {",
+              "  pm.response.to.have.status(409);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Only DRAFT requests can be discarded\");",
+              "  pm.expect(j.success).to.equal(false);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Login as ADMIN",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"17 Login as ADMIN\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Login successful\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.role).to.equal(\"ADMIN\"); pm.collectionVariables.set(\"adminId\", j.data._id); pm.expect(pm.response.headers.get(\"Set-Cookie\")).to.include(\"HttpOnly\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Admin lists submitted request",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/requests",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"17 Admin lists submitted request\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Requests fetched successfully\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.some(row => row._id === pm.collectionVariables.get(\"primary\"))).to.equal(true); pm.expect(j.count).to.equal(j.data.length); const row=j.data.find(x => x._id===pm.collectionVariables.get(\"primary\")); pm.expect(row.user).to.have.all.keys(\"_id\",\"name\",\"email\",\"role\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 Admin cannot edit pending request",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/requests/{{primary}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 10000\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"18 Admin cannot edit pending request\", () => {",
+              "  pm.response.to.have.status(403);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Access denied: only the owner can edit, submit, cancel or discard this request\");",
+              "  pm.expect(j.success).to.equal(false);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 Login as A",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{aEmail}}\",\n  \"password\": \"Secure@123\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"19 Login as A\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Login successful\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.role).to.equal(\"USER\");  pm.expect(pm.response.headers.get(\"Set-Cookie\")).to.include(\"HttpOnly\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 Customer cannot decide",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/requests/{{primary}}/status",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"APPROVED\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"19 Customer cannot decide\", () => {",
+              "  pm.response.to.have.status(403);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Access denied: ADMIN role required\");",
+              "  pm.expect(j.success).to.equal(false);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 Login as ADMIN",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"20 Login as ADMIN\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Login successful\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.role).to.equal(\"ADMIN\"); pm.collectionVariables.set(\"adminId\", j.data._id); pm.expect(pm.response.headers.get(\"Set-Cookie\")).to.include(\"HttpOnly\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 Invalid status rejected",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/requests/{{primary}}/status",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"PENDING\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"20 Invalid status rejected\", () => {",
+              "  pm.response.to.have.status(400);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Status must be APPROVED or REJECTED\");",
+              "  pm.expect(j.success).to.equal(false);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 Reject requires remarks",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/requests/{{primary}}/status",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"REJECTED\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"20 Reject requires remarks\", () => {",
+              "  pm.response.to.have.status(400);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Remarks are required when rejecting a request\");",
+              "  pm.expect(j.success).to.equal(false);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 Approve request",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/requests/{{primary}}/status",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"APPROVED\",\n  \"remarks\": \"Sample documents reviewed\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"21 Approve request\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Request approved successfully\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.status).to.equal(\"APPROVED\"); pm.expect(j.data.reviewedBy).to.equal(pm.collectionVariables.get(\"adminId\")); pm.expect(j.data.reviewedAt).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 Read populated reviewer",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/requests/{{primary}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"21 Read populated reviewer\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Request fetched successfully\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.reviewedBy).to.have.all.keys(\"_id\",\"name\",\"email\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 Cannot decide twice",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/requests/{{primary}}/status",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"APPROVED\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"22 Cannot decide twice\", () => {",
+              "  pm.response.to.have.status(409);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Only PENDING requests can be approved or rejected\");",
+              "  pm.expect(j.success).to.equal(false);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 Login as A",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{aEmail}}\",\n  \"password\": \"Secure@123\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"22 Login as A\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Login successful\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.role).to.equal(\"USER\");  pm.expect(pm.response.headers.get(\"Set-Cookie\")).to.include(\"HttpOnly\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 Cannot cancel approved request",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/requests/{{primary}}/cancel",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"22 Cannot cancel approved request\", () => {",
+              "  pm.response.to.have.status(409);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Only PENDING requests can be cancelled\");",
+              "  pm.expect(j.success).to.equal(false);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 Save draft rejection",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/requests",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 2500000,\n  \"tenureMonths\": 240,\n  \"purpose\": \"Purchase of a sample apartment\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"23 Save draft rejection\", () => {",
+              "  pm.response.to.have.status(201);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Draft created successfully\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.status).to.equal(\"DRAFT\"); pm.expect(j.data.user).to.equal(pm.collectionVariables.get(\"aId\")); pm.expect(j.data.isDeleted).to.equal(false); pm.collectionVariables.set(\"rejection\", j.data._id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 Submit rejection",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/requests/{{rejection}}/submit",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"23 Submit rejection\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Request submitted successfully\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.status).to.equal(\"PENDING\"); pm.expect(j.data.submittedAt).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 Login as ADMIN",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"23 Login as ADMIN\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Login successful\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.role).to.equal(\"ADMIN\"); pm.collectionVariables.set(\"adminId\", j.data._id); pm.expect(pm.response.headers.get(\"Set-Cookie\")).to.include(\"HttpOnly\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 Reject with remarks",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/requests/{{rejection}}/status",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"REJECTED\",\n  \"remarks\": \"Missing sample documents\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"23 Reject with remarks\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Request rejected successfully\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.status).to.equal(\"REJECTED\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "24 Login as A",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{aEmail}}\",\n  \"password\": \"Secure@123\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"24 Login as A\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Login successful\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.role).to.equal(\"USER\");  pm.expect(pm.response.headers.get(\"Set-Cookie\")).to.include(\"HttpOnly\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "24 Save draft cancellation",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/requests",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 2500000,\n  \"tenureMonths\": 240,\n  \"purpose\": \"Purchase of a sample apartment\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"24 Save draft cancellation\", () => {",
+              "  pm.response.to.have.status(201);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Draft created successfully\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.status).to.equal(\"DRAFT\"); pm.expect(j.data.user).to.equal(pm.collectionVariables.get(\"aId\")); pm.expect(j.data.isDeleted).to.equal(false); pm.collectionVariables.set(\"cancellation\", j.data._id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "24 Submit cancellation",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/requests/{{cancellation}}/submit",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"24 Submit cancellation\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Request submitted successfully\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.status).to.equal(\"PENDING\"); pm.expect(j.data.submittedAt).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "24 Owner cancels pending request",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/requests/{{cancellation}}/cancel",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"24 Owner cancels pending request\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Request cancelled successfully\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.status).to.equal(\"CANCELLED\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "25 Login as ADMIN",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"25 Login as ADMIN\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Login successful\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.role).to.equal(\"ADMIN\"); pm.collectionVariables.set(\"adminId\", j.data._id); pm.expect(pm.response.headers.get(\"Set-Cookie\")).to.include(\"HttpOnly\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "25 Cancelled request is visible to admin",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/requests",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"25 Cancelled request is visible to admin\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Requests fetched successfully\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.some(row => row._id === pm.collectionVariables.get(\"cancellation\"))).to.equal(true); pm.expect(j.count).to.equal(j.data.length);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "25 Cannot approve cancelled request",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/requests/{{cancellation}}/status",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"APPROVED\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"25 Cannot approve cancelled request\", () => {",
+              "  pm.response.to.have.status(409);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Only PENDING requests can be approved or rejected\");",
+              "  pm.expect(j.success).to.equal(false);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "26 Login as A",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{aEmail}}\",\n  \"password\": \"Secure@123\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"26 Login as A\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Login successful\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.role).to.equal(\"USER\");  pm.expect(pm.response.headers.get(\"Set-Cookie\")).to.include(\"HttpOnly\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "26 Save draft discarded",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/requests",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 2500000,\n  \"tenureMonths\": 240,\n  \"purpose\": \"Purchase of a sample apartment\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"26 Save draft discarded\", () => {",
+              "  pm.response.to.have.status(201);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Draft created successfully\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.status).to.equal(\"DRAFT\"); pm.expect(j.data.user).to.equal(pm.collectionVariables.get(\"aId\")); pm.expect(j.data.isDeleted).to.equal(false); pm.collectionVariables.set(\"discarded\", j.data._id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "26 Discard draft",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/requests/{{discarded}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"26 Discard draft\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Draft discarded successfully\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.isDeleted).to.equal(true); pm.expect(j.data.deletedAt).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "27 Discarded draft returns 404",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/requests/{{discarded}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"27 Discarded draft returns 404\", () => {",
+              "  pm.response.to.have.status(404);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Request not found\");",
+              "  pm.expect(j.success).to.equal(false);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "27 Discarded draft hidden from list",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/requests/my",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"27 Discarded draft hidden from list\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Requests fetched successfully\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.some(row => row._id === pm.collectionVariables.get(\"discarded\"))).to.equal(false); pm.expect(j.count).to.equal(j.data.length);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "28 Save draft protectedDraft",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/requests",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 2500000,\n  \"tenureMonths\": 240,\n  \"purpose\": \"Purchase of a sample apartment\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"28 Save draft protectedDraft\", () => {",
+              "  pm.response.to.have.status(201);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Draft created successfully\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.status).to.equal(\"DRAFT\"); pm.expect(j.data.user).to.equal(pm.collectionVariables.get(\"aId\")); pm.expect(j.data.isDeleted).to.equal(false); pm.collectionVariables.set(\"protectedDraft\", j.data._id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "28 Login as B",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{bEmail}}\",\n  \"password\": \"Secure@123\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"28 Login as B\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Login successful\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.role).to.equal(\"USER\");  pm.expect(pm.response.headers.get(\"Set-Cookie\")).to.include(\"HttpOnly\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "28 Non-owner cannot discard",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/requests/{{protectedDraft}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"28 Non-owner cannot discard\", () => {",
+              "  pm.response.to.have.status(403);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Access denied: only the owner can edit, submit, cancel or discard this request\");",
+              "  pm.expect(j.success).to.equal(false);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "29 Malformed request ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/requests/123",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"29 Malformed request ID\", () => {",
+              "  pm.response.to.have.status(400);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Invalid request id\");",
+              "  pm.expect(j.success).to.equal(false);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "29 Unknown request ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/requests/000000000000000000000000",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"29 Unknown request ID\", () => {",
+              "  pm.response.to.have.status(404);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Request not found\");",
+              "  pm.expect(j.success).to.equal(false);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "30 Login as A",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{aEmail}}\",\n  \"password\": \"Secure@123\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"30 Login as A\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Login successful\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "  pm.expect(j.data.role).to.equal(\"USER\");  pm.expect(pm.response.headers.get(\"Set-Cookie\")).to.include(\"HttpOnly\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "30 Cannot discard approved request",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/requests/{{primary}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"30 Cannot discard approved request\", () => {",
+              "  pm.response.to.have.status(409);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Only DRAFT requests can be discarded\");",
+              "  pm.expect(j.success).to.equal(false);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "30 Unknown route",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/abc",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"30 Unknown route\", () => {",
+              "  pm.response.to.have.status(404);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Route not found\");",
+              "  pm.expect(j.success).to.equal(false);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "30 Clear session",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/logout",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"30 Clear session\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.message).to.equal(\"Logged out successfully\");",
+              "  pm.expect(j.success).to.equal(true);",
+              "  pm.expect(pm.response.text()).not.to.match(/\"password\"\\s*:/);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
